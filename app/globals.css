@@ -1,0 +1,20 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{@apply bg-cream-50 text-ink-900 antialiased}
+@layer components{
+ .btn{@apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5 active:translate-y-0}
+ .btn-primary{@apply btn bg-gradient-to-r from-terracotta-500 to-coral-500 text-white shadow-soft hover:brightness-105}
+ .btn-ghost{@apply btn border border-cream-200 bg-white text-ink-700 hover:bg-cream-100}
+ .card{@apply rounded-2xl border border-cream-200 bg-white p-5 shadow-sm transition hover:shadow-soft}
+ .badge{@apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium}
+}
+
+/* Phase 15 dark theme: preserve the food-inspired accent palette while darkening surfaces. */
+.dark body { background: #111827; color: #f8fafc; }
+.dark .card { background: #1f2937; border-color: #374151; color: #f8fafc; }
+.dark .btn-ghost { background: #273449; border-color: #475569; color: #f8fafc; }
+.dark input, .dark select, .dark textarea { background: #111827; border-color: #475569; color: #f8fafc; }
+.dark .border-cream-200 { border-color: #374151; }
+.dark .text-ink-900, .dark .text-ink-700 { color: #f8fafc; }
+.dark .text-ink-500 { color: #cbd5e1; }
+.dark .bg-cream-50 { background-color: #111827; }
+.dark .bg-white { background-color: #1f2937; }

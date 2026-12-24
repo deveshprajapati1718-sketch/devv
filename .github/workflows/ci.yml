@@ -1,0 +1,44 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: restaurantos }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/restaurantos
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/restaurantos
+      AUTH_SECRET: ci-secret-ci-secret-ci-secret-0123456789
+      APP_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run preflight
+      - run: npx prisma validate
+      - run: npx prisma generate
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run test:release
+      - run: npm run audit:migrations
+      - run: npm run audit:security
+      # Build the current Prisma schema snapshot on a disposable database.
+      # This validates the schema/RLS/test harness, but intentionally does not claim the historical migration chain is deployable.
+      - run: psql "$DIRECT_URL" -v ON_ERROR_STOP=1 -f scripts/db-init.sql
+      - run: npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > /tmp/restaurantos-schema.sql
+      - run: psql "$DIRECT_URL" -v ON_ERROR_STOP=1 -f /tmp/restaurantos-schema.sql
+      - run: psql "$DIRECT_URL" -v ON_ERROR_STOP=1 -f prisma/rls.sql
+      - run: psql "$DIRECT_URL" -v ON_ERROR_STOP=1 -c 'GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO restaurantos_app; GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO restaurantos_app'
+      - run: psql "$DIRECT_URL" -v ON_ERROR_STOP=1 -f tests/rls_live.sql
+      - run: npx prisma db seed
+      - run: npx next build
+      - name: end-to-end (restricted app role)
+        run: |
+          DATABASE_URL="postgresql://restaurantos_app:change-me@localhost:5432/restaurantos" npx next start -p 3000 &
+          sleep 8
+          BASE=http://localhost:3000 python3 tests/e2e.py

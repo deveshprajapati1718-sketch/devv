@@ -1,0 +1,53 @@
+{
+  "name": "restaurantos",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:migrate": "prisma migrate dev",
+    "db:rls": "prisma db execute --file prisma/rls.sql --schema prisma/schema.prisma",
+    "db:seed": "prisma db seed",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "python3 tests/e2e.py",
+    "audit:static": "node scripts/phase31-audit.mjs",
+    "preflight": "node scripts/env-preflight.mjs",
+    "db:baseline:preview": "node scripts/prepare-baseline-preview.mjs",
+    "audit:migrations": "node scripts/migration-audit.mjs",
+    "audit:security": "node scripts/security-config-audit.mjs",
+    "backup:verify": "node scripts/verify-backup.mjs",
+    "release:gate": "node scripts/release-gate.mjs",
+    "test:release": "node --test tests/phase36-40.test.mjs",
+    "test:ledger": "tsx --test tests/ledger.test.ts",
+    "test:final-workflows": "node --test tests/final-workflows.test.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "bcryptjs": "2.4.3",
+    "jose": "5.9.3",
+    "lucide-react": "0.441.0",
+    "next": "14.2.15",
+    "qrcode": "1.5.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "recharts": "2.12.7",
+    "zod": "3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "2.4.6",
+    "@types/node": "20.14.12",
+    "@types/qrcode": "1.5.5",
+    "@types/react": "18.3.3",
+    "@types/react-dom": "18.3.0",
+    "autoprefixer": "10.4.20",
+    "postcss": "8.4.41",
+    "prisma": "6.19.0",
+    "tailwindcss": "3.4.10",
+    "tsx": "4.19.1",
+    "typescript": "5.5.4"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

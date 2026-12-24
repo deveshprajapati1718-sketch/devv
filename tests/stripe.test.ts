@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHmac } from "crypto";
+import { verifyStripeSignature } from "../lib/stripe";
+const secret = "whsec_test", body = '{"id":"evt_1"}', now = 1_700_000_000_000;
+const sign = (t: number, b = body, s = secret) => `t=${t},v1=${createHmac("sha256", s).update(`${t}.${b}`).digest("hex")}`;
+test("accepts a correct signature", () => assert.ok(verifyStripeSignature(body, sign(now / 1000), secret, now)));
+test("rejects a tampered body", () => assert.ok(!verifyStripeSignature(body + " ", sign(now / 1000), secret, now)));
+test("rejects a wrong secret", () => assert.ok(!verifyStripeSignature(body, sign(now / 1000, body, "other"), secret, now)));
+test("rejects a replayed (old) timestamp", () => assert.ok(!verifyStripeSignature(body, sign(now / 1000 - 600), secret, now)));
+test("rejects missing or garbage headers", () => { assert.ok(!verifyStripeSignature(body, "", secret, now)); assert.ok(!verifyStripeSignature(body, "t=abc,v1=zz", secret, now)); });

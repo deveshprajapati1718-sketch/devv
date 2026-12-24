@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { resolveModifierSelection } from "../lib/modifiers";
+const groups=[{id:"g1",menuItemId:"m1",name:"Size",required:true,minSelect:1,maxSelect:1},{id:"g2",menuItemId:"m1",name:"Extras",required:false,minSelect:0,maxSelect:2}];
+const options=[{id:"o1",groupId:"g1",name:"Large",price:500,available:true},{id:"o2",groupId:"g1",name:"Small",price:0,available:true},{id:"o3",groupId:"g2",name:"Cheese",price:100,available:true},{id:"o4",groupId:"g2",name:"Olives",price:50,available:true},{id:"o5",groupId:"g2",name:"Unavailable",price:10,available:false}];
+test("required modifier selection prices from server-side options",()=>{const r=resolveModifierSelection("m1",groups,options,["o1","o3"]);assert.equal(r.ok,true);if(r.ok)assert.equal(r.price,600)});
+test("required group cannot be omitted",()=>assert.equal(resolveModifierSelection("m1",groups,options,[]).ok,false));
+test("group max selection is enforced",()=>assert.equal(resolveModifierSelection("m1",groups,options,["o1","o3","o4","o2"]).ok,false));
+test("unknown and unavailable options are rejected",()=>{assert.equal(resolveModifierSelection("m1",groups,options,["o1","o5"]).ok,false);assert.equal(resolveModifierSelection("m1",groups,options,["o1","missing"]).ok,false)});
+test("duplicate option IDs are rejected",()=>assert.equal(resolveModifierSelection("m1",groups,options,["o1","o1"]).ok,false));
